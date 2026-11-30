@@ -23,25 +23,40 @@
         <converters:StringToCharsConverter x:Key="StringToChars" />
     </Window.Resources>
 
-    <Grid RowDefinitions="Auto, Auto, Auto, *">
-        <!-- Month/Year Header with Navigation -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="16,12">
-            <Button Content="&#xE76B;" Classes="nav-button" Command="{Binding PreviousMonthCommand}"
-                    FontFamily="{DynamicResource SymbolThemeFontFamily}"
-                    HorizontalAlignment="Left" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Months.Count}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="18" FontWeight="SemiBold" Margin="12,0" />
-            <TextBlock Text="{Binding Months[1].MonthName}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="18" FontWeight="SemiBold" Margin="12,0" />
-            <Button Content="&#xE76C;" Classes="nav-button" Command="{Binding NextMonthCommand}"
-                    FontFamily="{DynamicResource SymbolThemeFontFamily}"
-                    HorizontalAlignment="Right" VerticalAlignment="Center" />
-        </StackPanel>
+    <Grid RowDefinitions="Auto, Auto, *">
 
-        <!-- Weekday Headers -->
-        <UniformGrid Grid.Row="1" Columns="7" Margin="58,4, 8, 4">
+        <!-- 1. ГЛОБАЛЬНАЯ ПАНЕЛЬ НАСТРОЕК (Изначально скрыта) -->
+        <Border x:Name="GlobalDetailsPanel"
+                Grid.Row="0"
+                IsVisible="False"
+                Background="{DynamicResource SystemControlBackgroundListLowBrush}"
+                CornerRadius="0,0,8,8"
+                Padding="16"
+                Margin="0,0,0,8">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Настройки выбранного периода" 
+                               FontWeight="SemiBold" FontSize="14"/>
+                    <Button Content="✕" Click="ClosePanel_Click" 
+                            Background="Transparent" BorderThickness="0" 
+                            FontSize="16" Padding="8,0"/>
+                </Grid>
+                
+                <TextBlock x:Name="SelectedRangeText" 
+                           Text="Диапазон не выбран" 
+                           FontSize="13" Foreground="Gray"/>
+                
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <CheckBox Content="Напоминание" IsChecked="True"/>
+                    <CheckBox Content="Повторять ежегодно"/>
+                </StackPanel>
+                
+                <TextBox PlaceholderText="Заметка для периода..." Height="60"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. ЗАГОЛОВКИ ДНЕЙ НЕДЕЛИ (Всегда видны при скролле) -->
+        <UniformGrid Grid.Row="1" Columns="7" Margin="58,4,8,4">
             <TextBlock Text="Пн" Classes="weekday-header" />
             <TextBlock Text="Вт" Classes="weekday-header" />
             <TextBlock Text="Ср" Classes="weekday-header" />
@@ -65,7 +80,7 @@
 
                         <!-- DataContext = текущий объект MonthData -->
                         <Grid ColumnDefinitions="50, *" Margin="0,8">
-
+                            
                             <!-- Заголовок месяца -->
                             <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center"
                                         Spacing="18">
@@ -170,7 +185,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-
+                                
                                 <!-- Разделитель между месяцами -->
                                 <Border Height="1"
                                         Background="{DynamicResource SystemControlForegroundBaseLowBrush}"

@@ -19,7 +19,7 @@
 
     <!-- Наведение на кнопку -->
     <Style Selector="Button.day-cell:pointerover">
-        <Setter Property="Background" Value="{DynamicResource SystemAccentColorLight2Opacity20}"/>
+        <Setter Property="Background" Value="Red"/>
     </Style>
 
     <!-- Выбранная кнопка -->
