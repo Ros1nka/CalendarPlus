@@ -17,6 +17,7 @@ public partial class DateCell : ObservableObject
     private bool _isSelected;
 
     public bool IsCurrentMonth { get; }
+    public bool IsOtherMonth => !IsCurrentMonth;
     public bool IsToday { get; }
 
     public DateCell(int day, int month, int year, bool isCurrentMonth, bool isToday)

@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CalendarPlus.Models;
-using SkiaSharp;
 
 namespace CalendarPlus.ViewModels;
 
@@ -78,5 +78,32 @@ public partial class MainWindowViewModel : ViewModelBase
         // Выделяем новую и сохраняем его для отображения в панели деталей
         clickedCell.IsSelected = true;
         SelectedDate = clickedCell;
+    }
+
+    [RelayCommand]
+    private void ClosePanel()
+    {
+        // 1. Находим глобальную панель
+        var panel = this.FindControl<Border>("GlobalDetailsPanel");
+        var rangeText = this.FindControl<TextBlock>("SelectedRangeText");
+
+        if (panel != null)
+        {
+            // 2. Показываем панель
+            panel.IsVisible = true;
+
+            // 3. Обновляем текст (в будущем здесь будет логика диапазонов)
+            if (rangeText != null)
+            {
+                rangeText.Text = $"Выбрано: {cell.Day} {cell.Date:MMMM yyyy}";
+                // Для диапазона: rangeText.Text = $"Диапазон: {startDate} — {endDate}";
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private void NewEventPanel()
+    {
+        
     }
 }

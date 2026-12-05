@@ -34,10 +34,13 @@
                 Padding="16"
                 Margin="0,0,0,8">
             <StackPanel Spacing="10">
-                <Grid ColumnDefinitions="*, Auto">
-                    <TextBlock Text="Настройки выбранного периода" 
+                <Grid ColumnDefinitions="50, *, 50">
+                    <Button Grid.Column="0" Content="Закрыть" Command="{Binding ClosePanelCommand}" 
+                            Background="Transparent" BorderThickness="0" 
+                            FontSize="16" Padding="8,0"/> 
+                    <TextBlock Grid.Column = "1" Text="Настройки выбранного периода" 
                                FontWeight="SemiBold" FontSize="14"/>
-                    <Button Content="✕" Click="ClosePanel_Click" 
+                    <Button Grid.Column="0" Content="Новый" Command="{Binding NewEventPanelCommand}" 
                             Background="Transparent" BorderThickness="0" 
                             FontSize="16" Padding="8,0"/>
                 </Grid>
@@ -55,7 +58,7 @@
             </StackPanel>
         </Border>
 
-        <!-- 2. ЗАГОЛОВКИ ДНЕЙ НЕДЕЛИ (Всегда видны при скролле) -->
+        <!-- Weekday Headers -->
         <UniformGrid Grid.Row="1" Columns="7" Margin="58,4,8,4">
             <TextBlock Text="Пн" Classes="weekday-header" />
             <TextBlock Text="Вт" Classes="weekday-header" />
@@ -135,8 +138,8 @@
                                         <DataTemplate x:DataType="models:DateCell">
                                             <Button Classes="day-cell"
                                                     Classes.selected="{Binding IsSelected}"
-                                                    Tag="{Binding}"
-                                                    Click="DayCell_Click">
+                                                    Command="{Binding SelectDayCommand}"
+                                                    CommandParameter="{Binding}">
 
                                                 <Grid ColumnDefinitions="Auto, *">
                                                     <Border Grid.Column="0"
@@ -150,7 +153,7 @@
                                                     <TextBlock Grid.Column="0"
                                                                Text="{Binding Day}"
                                                                Classes="day-cell-text"
-                                                               Classes.other-month="{Binding !IsCurrentMonth}"
+                                                               Classes.other-month="{Binding IsOtherMonth}"
                                                                Classes.today="{Binding IsToday}"
                                                                Classes.weekend="{Binding IsWeekend}" />
                                                     <Grid Grid.Column="1" RowDefinitions="6, 6, 6, 6, 6">
