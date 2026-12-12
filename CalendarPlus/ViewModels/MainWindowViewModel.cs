@@ -11,8 +11,12 @@ namespace CalendarPlus.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {
     [ObservableProperty] private ObservableCollection<MonthData> _months = [];
-    [ObservableProperty] private DateCell? _selectedDate;
+    [ObservableProperty] private DateCell? _selectedDateCell;
     [ObservableProperty] private DateTime _currentDate = DateTime.Now;
+    [ObservableProperty] private bool _isPanelVisible;
+
+    public string CloseBtnText  { get; } = "ЗАКРЫТЬ";
+    public string NewBtnText  { get; } = "НОВЫЙ";
 
     public MainWindowViewModel()
     {
@@ -23,9 +27,9 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         Months.Clear();
         
-        DateTime startDate = CurrentDate.AddMonths(-1);
+        DateTime startDate = CurrentDate.AddMonths(-3);
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 7; i++)
         {
             DateTime targetDate = startDate.AddMonths(i);
             
@@ -42,7 +46,7 @@ public partial class MainWindowViewModel : ViewModelBase
         Months.Insert(0, MonthData.Create(newMonthDate.Year, newMonthDate.Month));
         
         // Оптимизация: Удаляем последний месяц, чтобы коллекция не росла бесконечно (держим 3 месяца)
-        if (Months.Count > 8)
+        if (Months.Count > 12)
         {
             Months.RemoveAt(Months.Count - 1);
         }
@@ -67,39 +71,29 @@ public partial class MainWindowViewModel : ViewModelBase
     private void SelectDay(DateCell clickedCell)
     {
         // Если ячейка уже выбрана, ничего не делаем
-        if (SelectedDate == clickedCell) return;
+        if (SelectedDateCell == clickedCell) return;
 
         // Снимаем выделение только с предыдущей выбранной ячейки (O(1) вместо O(N))
-        if (SelectedDate != null)
+        if (SelectedDateCell != null)
         {
-            SelectedDate.IsSelected = false;
+            SelectedDateCell.IsSelected = false;
         }
 
-        // Выделяем новую и сохраняем его для отображения в панели деталей
+        // Выделяем новую и сохраняем для отображения в панели деталей
         clickedCell.IsSelected = true;
-        SelectedDate = clickedCell;
+        SelectedDateCell = clickedCell;
+        IsPanelVisible = true;
     }
 
     [RelayCommand]
     private void ClosePanel()
     {
-        // 1. Находим глобальную панель
-        var panel = this.FindControl<Border>("GlobalDetailsPanel");
-        var rangeText = this.FindControl<TextBlock>("SelectedRangeText");
-
-        if (panel != null)
-        {
-            // 2. Показываем панель
-            panel.IsVisible = true;
-
-            // 3. Обновляем текст (в будущем здесь будет логика диапазонов)
-            if (rangeText != null)
-            {
-                rangeText.Text = $"Выбрано: {cell.Day} {cell.Date:MMMM yyyy}";
-                // Для диапазона: rangeText.Text = $"Диапазон: {startDate} — {endDate}";
-            }
-        }
+        IsPanelVisible = false;
     }
+
+    public string? SelectedDateText => SelectedDateCell != null
+        ? $"Выбрано: {SelectedDateCell.Day} {SelectedDateCell.Date:MMMM yyyy}"
+        : "Диапазон не выбран";
     
     [RelayCommand]
     private void NewEventPanel()

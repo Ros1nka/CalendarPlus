@@ -23,57 +23,95 @@
         <converters:StringToCharsConverter x:Key="StringToChars" />
     </Window.Resources>
 
-    <Grid RowDefinitions="Auto, Auto, *">
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
 
-        <!-- 1. ГЛОБАЛЬНАЯ ПАНЕЛЬ НАСТРОЕК (Изначально скрыта) -->
+        <!-- 1. ГЛОБАЛЬНАЯ ПАНЕЛЬ НАСТРОЕК -->
         <Border x:Name="GlobalDetailsPanel"
                 Grid.Row="0"
-                IsVisible="False"
+                IsVisible="{Binding IsPanelVisible}"
                 Background="{DynamicResource SystemControlBackgroundListLowBrush}"
                 CornerRadius="0,0,8,8"
-                Padding="16"
                 Margin="0,0,0,8">
-            <StackPanel Spacing="10">
-                <Grid ColumnDefinitions="50, *, 50">
-                    <Button Grid.Column="0" Content="Закрыть" Command="{Binding ClosePanelCommand}" 
-                            Background="Transparent" BorderThickness="0" 
-                            FontSize="16" Padding="8,0"/> 
-                    <TextBlock Grid.Column = "1" Text="Настройки выбранного периода" 
-                               FontWeight="SemiBold" FontSize="14"/>
-                    <Button Grid.Column="0" Content="Новый" Command="{Binding NewEventPanelCommand}" 
-                            Background="Transparent" BorderThickness="0" 
-                            FontSize="16" Padding="8,0"/>
-                </Grid>
-                
-                <TextBlock x:Name="SelectedRangeText" 
-                           Text="Диапазон не выбран" 
-                           FontSize="13" Foreground="Gray"/>
-                
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <CheckBox Content="Напоминание" IsChecked="True"/>
-                    <CheckBox Content="Повторять ежегодно"/>
+            <Grid ColumnDefinitions="50, *, 25">
+                <Button Grid.Column="0" Command="{Binding ClosePanelCommand}"
+                        Background="Transparent" BorderThickness="0" Height="150" Width="50">
+                    <ItemsControl VerticalAlignment="Center"
+                        ItemsSource="{Binding CloseBtnText, Converter={StaticResource StringToChars}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Vertical" Spacing="0" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"
+                                           HorizontalAlignment="Center"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           FontFamily="{StaticResource PTMono}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Button>
+
+                <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="16">
+                    <TextBlock Text="Настройки выбранного периода"
+                               FontWeight="SemiBold" FontSize="14" />
+                    <TextBlock x:Name="SelectedRangeText"
+                               Text="{Binding SelectedDateText}"
+                               FontSize="13" Foreground="Gray" />
+
+                    <CheckBox Content="Напоминание" IsChecked="True" />
+                    <CheckBox Content="Повторять ежегодно" />
+
+                    <TextBox PlaceholderText="Заметка для периода..." Height="60" />
                 </StackPanel>
-                
-                <TextBox PlaceholderText="Заметка для периода..." Height="60"/>
-            </StackPanel>
+
+                <Button Grid.Column="2" Command="{Binding NewEventPanelCommand}"
+                        Background="Transparent" BorderThickness="0"  Height="150" Width="25">
+                    <ItemsControl VerticalAlignment="Center"
+                        ItemsSource="{Binding NewBtnText, Converter={StaticResource StringToChars}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Vertical" Spacing="0" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"
+                                           HorizontalAlignment="Center"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           FontFamily="{StaticResource PTMono}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Button>
+            </Grid>
         </Border>
 
         <!-- Weekday Headers -->
-        <UniformGrid Grid.Row="1" Columns="7" Margin="58,4,8,4">
-            <TextBlock Text="Пн" Classes="weekday-header" />
-            <TextBlock Text="Вт" Classes="weekday-header" />
-            <TextBlock Text="Ср" Classes="weekday-header" />
-            <TextBlock Text="Чт" Classes="weekday-header" />
-            <TextBlock Text="Пт" Classes="weekday-header" />
-            <TextBlock Text="Сб" Classes="weekday-header" />
-            <TextBlock Text="Вс" Classes="weekday-header" />
-        </UniformGrid>
+        <Border Grid.Row="1"
+                IsVisible="{Binding !IsPanelVisible}">
+            <UniformGrid Columns="7" Margin="58,4,8,4">
+                <TextBlock Text="Пн" Classes="weekday-header" />
+                <TextBlock Text="Вт" Classes="weekday-header" />
+                <TextBlock Text="Ср" Classes="weekday-header" />
+                <TextBlock Text="Чт" Classes="weekday-header" />
+                <TextBlock Text="Пт" Classes="weekday-header" />
+                <TextBlock Text="Сб" Classes="weekday-header" />
+                <TextBlock Text="Вс" Classes="weekday-header" />
+            </UniformGrid>
+        </Border>
 
         <!-- Divider -->
-        <Border Grid.Row="2" Height="1" Margin="8,0" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+        <Border Grid.Row="2"
+                IsVisible="{Binding !IsPanelVisible}"
+                Height="1" Margin="8,0"
+                Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
 
         <!-- Calendar Grid -->
-        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Hidden">
+        <ScrollViewer x:Name="MainScrollViewer" Grid.Row="3" VerticalScrollBarVisibility="Hidden">
             <!-- Внешний ItemsControl перебирает коллекцию Months -->
             <ItemsControl ItemsSource="{Binding Months}">
 
@@ -83,7 +121,7 @@
 
                         <!-- DataContext = текущий объект MonthData -->
                         <Grid ColumnDefinitions="50, *" Margin="0,8">
-                            
+
                             <!-- Заголовок месяца -->
                             <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center"
                                         Spacing="18">
@@ -138,7 +176,7 @@
                                         <DataTemplate x:DataType="models:DateCell">
                                             <Button Classes="day-cell"
                                                     Classes.selected="{Binding IsSelected}"
-                                                    Command="{Binding SelectDayCommand}"
+                                                    Command="{Binding $parent[Window].DataContext.SelectDayCommand}"
                                                     CommandParameter="{Binding}">
 
                                                 <Grid ColumnDefinitions="Auto, *">
@@ -188,7 +226,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                
+
                                 <!-- Разделитель между месяцами -->
                                 <Border Height="1"
                                         Background="{DynamicResource SystemControlForegroundBaseLowBrush}"
