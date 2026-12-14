@@ -60,6 +60,8 @@
                     <TextBlock x:Name="SelectedRangeText"
                                Text="{Binding SelectedDateText}"
                                FontSize="13" Foreground="Gray" />
+                    <TextBlock Text="{Binding Months.Count}"
+                               FontSize="13" Foreground="Red" />
 
                     <CheckBox Content="Напоминание" IsChecked="True" />
                     <CheckBox Content="Повторять ежегодно" />
@@ -111,6 +113,7 @@
                 Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
 
         <!-- Calendar Grid -->
+        <!-- <ScrollViewer x:Name="MainScrollViewer" Grid.Row="3" VerticalScrollBarVisibility="Hidden" PointerWheelChanged="OnMouseWheel"> -->
         <ScrollViewer x:Name="MainScrollViewer" Grid.Row="3" VerticalScrollBarVisibility="Hidden">
             <!-- Внешний ItemsControl перебирает коллекцию Months -->
             <ItemsControl ItemsSource="{Binding Months}">
@@ -120,8 +123,16 @@
                     <DataTemplate x:DataType="models:MonthData">
 
                         <!-- DataContext = текущий объект MonthData -->
-                        <Grid ColumnDefinitions="50, *" Margin="0,8">
+                        <Grid ColumnDefinitions="50, *" Margin="0,8" Opacity="{Binding Opacity}">
 
+                            <!-- <Grid.Transitions> -->
+                            <!--     <Transitions> -->
+                            <!--         ~1~ Плавное появление за 1 секунду @1@ -->
+                            <!--         <DoubleTransition Property="Opacity" Duration="0:0:2" Easing="SineEaseOut"/> -->
+                            <!--         <TransformOperationsTransition Property="RenderTransform" Duration="0:0:2" Easing="SineEaseOut"/> -->
+                            <!--     </Transitions> -->
+                            <!-- </Grid.Transitions> -->
+                            
                             <!-- Заголовок месяца -->
                             <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center"
                                         Spacing="18">

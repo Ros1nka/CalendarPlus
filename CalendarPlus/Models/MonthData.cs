@@ -1,6 +1,7 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
+using Avalonia;
 
 namespace CalendarPlus.Models;
 
@@ -17,6 +18,12 @@ public partial class MonthData : ObservableObject
     
     [ObservableProperty]
     private int _firstColumn;
+
+    [ObservableProperty]
+    private double _opacity = 1.0;
+
+    [ObservableProperty]
+    private double _margin = 10.0;
     
     public ObservableCollection<DateCell> Days { get; } = []; 
     

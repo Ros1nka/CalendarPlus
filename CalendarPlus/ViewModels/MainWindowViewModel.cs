@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -34,6 +36,7 @@ public partial class MainWindowViewModel : ViewModelBase
             DateTime targetDate = startDate.AddMonths(i);
             
             Months.Add(MonthData.Create(targetDate.Year, targetDate.Month));
+            Months.Last().Opacity = 1.0;
         }
     }
 
@@ -53,15 +56,22 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void NextMonth()
+    private async void NextMonth()
     {
         // Берем последний месяц и прибавляем 1 месяц.
         var newMonthDate = Months.Last().Date.AddMonths(1);
+        var newMonth = MonthData.Create(newMonthDate.Year, newMonthDate.Month);
         
-        Months.Add(MonthData.Create(newMonthDate.Year, newMonthDate.Month));
+        // Добавляем полностью прозрачным
+        Months.Add(newMonth);
+        
+        // Даем UI время отрисовать элемент, затем плавно показываем за 1 сек
+        await Task.Delay(50);
+        // newMonth.Opacity = 1.0;
+        // newMonth.Margin = 0.0;
         
         // Оптимизация: Удаляем первый месяц, чтобы коллекция не росла бесконечно
-        if (Months.Count > 8)
+        if (Months.Count > 24)
         {
             Months.RemoveAt(0);
         }
