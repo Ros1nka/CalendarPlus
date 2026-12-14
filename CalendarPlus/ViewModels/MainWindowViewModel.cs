@@ -29,7 +29,7 @@ public partial class MainWindowViewModel : ViewModelBase
         
         DateTime startDate = CurrentDate.AddMonths(-3);
 
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < 11; i++)
         {
             DateTime targetDate = startDate.AddMonths(i);
             
@@ -46,7 +46,7 @@ public partial class MainWindowViewModel : ViewModelBase
         Months.Insert(0, MonthData.Create(newMonthDate.Year, newMonthDate.Month));
         
         // Оптимизация: Удаляем последний месяц, чтобы коллекция не росла бесконечно (держим 3 месяца)
-        if (Months.Count > 12)
+        if (Months.Count > 36)
         {
             Months.RemoveAt(Months.Count - 1);
         }
@@ -61,7 +61,7 @@ public partial class MainWindowViewModel : ViewModelBase
         Months.Add(MonthData.Create(newMonthDate.Year, newMonthDate.Month));
         
         // Оптимизация: Удаляем первый месяц, чтобы коллекция не росла бесконечно
-        if (Months.Count > 8)
+        if (Months.Count > 36)
         {
             Months.RemoveAt(0);
         }

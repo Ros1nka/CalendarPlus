@@ -62,6 +62,7 @@
                                FontSize="13" Foreground="Gray" />
 
                     <CheckBox Content="Напоминание" IsChecked="True" />
+                    <TextBlock Text="{Binding Months.Count}"></TextBlock>
                     <CheckBox Content="Повторять ежегодно" />
 
                     <TextBox PlaceholderText="Заметка для периода..." Height="60" />
