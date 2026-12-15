@@ -19,7 +19,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-
+        
+        // Перехват колеса ДО ScrollViewer
         MainScrollViewer.AddHandler(
             InputElement.PointerWheelChangedEvent,
             OnMouseWheel,
@@ -37,9 +38,9 @@ public partial class MainWindow : Window
         return h > 0 ? h / Math.Max(1, count) : 250;
     }
 
-    private async void OnMouseWheel(object? sender, PointerWheelEventArgs e)
+    private async Task OnMouseWheel(object? sender, PointerWheelEventArgs e)
     {
-        e.Handled = true;
+        e.Handled = true;        // сразу, до await!
         if (_isScrolling || _isLoading) return;
         _isScrolling = true;
 
@@ -52,14 +53,15 @@ public partial class MainWindow : Window
 
             if (e.Delta.Y > 0)
             {
+                // Insert(0) сдвигает контент вниз на h → без компенсации был бы прыжок.
                 vm.PreviousMonthCommand.Execute(null);
-                sv.Offset = new Vector(sv.Offset.X, cur + h);
-                await SmoothScrollToAsync(sv, cur, 400);
+                sv.Offset = new Vector(sv.Offset.X, cur + h);  // остаёмся на том же месяце
+                await SmoothScrollToAsync(sv, cur, 400); // плавно к предыдущему
             }
             else if (e.Delta.Y < 0)
             {
-                vm.NextMonthCommand.Execute(null);
-                await SmoothScrollToAsync(sv, cur + h, 400);
+                vm.NextMonthCommand.Execute(null);  // Add в конец — контент не сдвигается
+                await SmoothScrollToAsync(sv, cur + h, 400); // плавно к следующему
             }
 
             _lastOffsetY = sv.Offset.Y;
@@ -100,17 +102,19 @@ public partial class MainWindow : Window
 
         var h = MonthHeight();
 
+        // Вниз: доскроллили почти до конца
         if (goingDown && sv.Extent.Height - cur - sv.Viewport.Height < Threshold)
         {
             _isLoading = true;
-            vm.NextMonthCommand.Execute(null);
+            vm.NextMonthCommand.Execute(null); // Add — прыжка нет
             _isLoading = false;
         }
+        // Вверх: доскроллили почти до начала
         else if (goingUp && cur < Threshold)
         {
             _isLoading = true;
             vm.PreviousMonthCommand.Execute(null);
-            sv.Offset = new Vector(sv.Offset.X, cur + h);
+            sv.Offset = new Vector(sv.Offset.X, cur + h); // синхронная компенсация прыжка
             _lastOffsetY = sv.Offset.Y;
             _isLoading = false;
         }
