@@ -11,9 +11,9 @@ namespace CalendarPlus.Views;
 
 public partial class MainWindow : Window
 {
-    private bool _isScrolling;   // идёт анимация колеса
-    private bool _isLoading;     // идёт предзагрузка
-    private double _lastOffsetY; // для определения направления
+    private bool _isScrolling;   // защита от повторных срабатываний колеса во время анимации
+    private bool _isLoading;     // защита от конфликта между колесом и предзагрузкой
+    private double _lastOffsetY; // запоминаем предыдущую позицию, чтобы понять, куда движется пользователь
     private const double Threshold = 350; // зона предзагрузки
 
     public MainWindow()
@@ -48,21 +48,45 @@ public partial class MainWindow : Window
         {
             if (DataContext is not MainWindowViewModel vm) return;
             var sv = MainScrollViewer;
-            var cur = sv.Offset.Y;
-            var h = MonthHeight();
+            var cur = sv.Offset.Y;     // текущая позиция скролла
+            var h = MonthHeight();     // высота одного месяца
+            var halfMonth = MonthHeight() / 2; // прокрутка по 2 недели
+
+            // if (e.Delta.Y > 0)
+            // {
+            //     // Insert(0) сдвигает контент вниз на h → без компенсации был бы прыжок.
+            //     vm.PreviousMonthCommand.Execute(null);
+            //     sv.Offset = new Vector(sv.Offset.X, cur + h);  // компенсация прыжка
+            //     await SmoothScrollToAsync(sv, cur, 400); // плавный скролл к cur
+            // }
+            // else if (e.Delta.Y < 0)
+            // {
+            //     vm.NextMonthCommand.Execute(null);  // Add в конец — контент не сдвигается
+            //     await SmoothScrollToAsync(sv, cur + h, 400); // плавно к следующему
+            // }
+            
+            // Запоминаем высоту до изменения коллекции
+            var extentBefore = sv.Extent.Height;
 
             if (e.Delta.Y > 0)
-            {
-                // Insert(0) сдвигает контент вниз на h → без компенсации был бы прыжок.
                 vm.PreviousMonthCommand.Execute(null);
-                sv.Offset = new Vector(sv.Offset.X, cur + h);  // остаёмся на том же месяце
-                await SmoothScrollToAsync(sv, cur, 400); // плавно к предыдущему
-            }
             else if (e.Delta.Y < 0)
-            {
-                vm.NextMonthCommand.Execute(null);  // Add в конец — контент не сдвигается
-                await SmoothScrollToAsync(sv, cur + h, 400); // плавно к следующему
-            }
+                vm.NextMonthCommand.Execute(null);
+
+            // Ждём пересчёт макета (один кадр)
+            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Render);
+
+            // Вычисляем реальный сдвиг контента
+            var extentAfter = sv.Extent.Height;
+            var shift = extentBefore - extentAfter; // >0 если контент сдвинулся вверх
+
+            // Компенсируем сдвиг — визуально всё остаётся на месте
+            var compensated = cur + shift;
+            sv.Offset = new Vector(sv.Offset.X, compensated);
+
+            // Анимируем на половину месяца от компенсированной позиции
+            var target = e.Delta.Y > 0 ? compensated - halfMonth : compensated + halfMonth;
+            await SmoothScrollToAsync(sv, target, 400);
 
             _lastOffsetY = sv.Offset.Y;
         }
@@ -78,16 +102,22 @@ public partial class MainWindow : Window
         {
             var elapsed = (DateTime.Now - startTime).TotalMilliseconds;
             var progress = Math.Min(elapsed / durationMs, 1.0);
+            
+            // EaseInOutCubic — плавное ускорение в начале и замедление в конце
             var eased = progress < 0.5
                 ? 4 * progress * progress * progress
                 : 1 - Math.Pow(-2 * progress + 2, 3) / 2;
+            
+            // Интерполяция между start и targetY
             var currentY = start + (targetY - start) * eased;
             sv.Offset = new Vector(sv.Offset.X, currentY);
+            
             if (progress >= 1.0) break;
-            await Task.Delay(16);
+            await Task.Delay(16); // ~60 FPS
         }
     }
 
+    // предзагрузка месяцев
     private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
         var sv = MainScrollViewer;
