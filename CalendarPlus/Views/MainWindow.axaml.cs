@@ -67,18 +67,26 @@ public partial class MainWindow : Window
             
             // Запоминаем высоту до изменения коллекции
             var extentBefore = sv.Extent.Height;
+            
+
 
             if (e.Delta.Y > 0)
+            {
                 vm.PreviousMonthCommand.Execute(null);
+                
+            }
             else if (e.Delta.Y < 0)
+            {
                 vm.NextMonthCommand.Execute(null);
+                
+            }
 
             // Ждём пересчёт макета (один кадр)
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Render);
 
             // Вычисляем реальный сдвиг контента
             var extentAfter = sv.Extent.Height;
-            var shift = extentBefore - extentAfter; // >0 если контент сдвинулся вверх
+            var shift = extentAfter - extentBefore; // сдвиг контента
 
             // Компенсируем сдвиг — визуально всё остаётся на месте
             var compensated = cur + shift;

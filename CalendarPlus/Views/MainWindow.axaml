@@ -164,7 +164,7 @@
                                 </ItemsControl>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1">
+                            <StackPanel x:Name="MonthContainer" Grid.Column="1">
                                 <!-- Дни месяца с FirstColumn -->
                                 <ItemsControl ItemsSource="{Binding Days}">
                                     <ItemsControl.ItemsPanel>
